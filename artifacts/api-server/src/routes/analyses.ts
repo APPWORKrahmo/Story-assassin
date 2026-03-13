@@ -159,7 +159,7 @@ router.post("/manuscripts/:id/analyses", async (req, res) => {
     return;
   }
 
-  const { mode, intensity } = req.body;
+  const { mode, intensity, language = "en" } = req.body;
   if (!mode || !intensity) {
     res.status(400).json({ error: "Mode and intensity are required" });
     return;
@@ -183,6 +183,7 @@ router.post("/manuscripts/:id/analyses", async (req, res) => {
         manuscriptId: req.params.id,
         mode,
         intensity,
+        language,
         status: "pending",
       })
       .returning();
@@ -263,13 +264,19 @@ router.post("/analyses/:id/run", async (req, res) => {
       .set({ status: "running" })
       .where(eq(analysesTable.id, analysis.id));
 
+    const lang = analysis.language || "en";
     const prompt = buildPrompt(
       manuscript.content || "",
       manuscript.contentType,
       project?.genre || "psychological_thriller",
       analysis.mode,
-      analysis.intensity
+      analysis.intensity,
+      lang
     );
+
+    const systemMsg = lang === "ar-eg"
+      ? `${ARABIC_SYSTEM_PROMPT}\n\nأعد فقط JSON صالح — بدون markdown، بدون شرح، بدون مقدمات. الـ JSON لازم يكون قابل للـ parse. مفاتيح الـ JSON بالإنجليزي، القيم النصية بالعامية المصرية.`
+      : "You are an elite manuscript editor. Return ONLY valid JSON — no markdown, no explanation, no preamble. The JSON must be parseable.";
 
     const response = await openai.chat.completions.create({
       model: "gpt-5.2",
@@ -277,7 +284,7 @@ router.post("/analyses/:id/run", async (req, res) => {
       messages: [
         {
           role: "system",
-          content: "You are an elite manuscript editor. Return ONLY valid JSON — no markdown, no explanation, no preamble. The JSON must be parseable.",
+          content: systemMsg,
         },
         {
           role: "user",
