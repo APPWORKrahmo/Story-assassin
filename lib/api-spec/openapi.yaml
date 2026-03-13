@@ -548,6 +548,9 @@ components:
         intensity:
           type: string
           enum: [sharp, ruthless, annihilate]
+        language:
+          type: string
+          enum: [en, ar-eg]
         status:
           type: string
           enum: [pending, running, complete, failed]
@@ -577,6 +580,10 @@ components:
         intensity:
           type: string
           enum: [sharp, ruthless, annihilate]
+        language:
+          type: string
+          enum: [en, ar-eg]
+          default: en
       required:
         - mode
         - intensity

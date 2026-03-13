@@ -8,6 +8,7 @@
 
 export * from "./analysis";
 export * from "./analysisIntensity";
+export * from "./analysisLanguage";
 export * from "./analysisMode";
 export * from "./analysisReport";
 export * from "./analysisReportPublishabilityVerdict";
@@ -15,6 +16,7 @@ export * from "./analysisStatus";
 export * from "./authUser";
 export * from "./createAnalysisBody";
 export * from "./createAnalysisBodyIntensity";
+export * from "./createAnalysisBodyLanguage";
 export * from "./createAnalysisBodyMode";
 export * from "./createManuscriptBody";
 export * from "./createManuscriptBodyContentType";

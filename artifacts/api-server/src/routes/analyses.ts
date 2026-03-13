@@ -30,9 +30,43 @@ const MODE_PROMPTS: Record<string, string> = {
   full_forensic: `Perform a full forensic analysis covering all dimensions: hook strength, opening grip, psychological credibility, character depth, structural integrity, scene momentum, midpoint strength, escalation logic, stakes, pacing, prose sharpness, cliché detection, thematic coherence, ending payoff, market position, and commercial viability. This is the complete, unsparing editorial autopsy.`,
 };
 
-function buildPrompt(content: string, contentType: string, genre: string, mode: string, intensity: string): string {
-  const modePrompt = MODE_PROMPTS[mode] || MODE_PROMPTS.editorial_letter;
-  const intensityMod = INTENSITY_MODIFIERS[intensity as keyof typeof INTENSITY_MODIFIERS] || INTENSITY_MODIFIERS.ruthless;
+const ARABIC_SYSTEM_PROMPT = `أنت محرر مخطوطات من الدرجة الأولى ومحلل روايات تجارية — جزء منك خبير نشر ثاقب، وجزء آخر محلل قصص لا يرحم، ومتخصص في الروايات البوليسية والنفسية. تجمع بين ذكاء السوق الأدبي وحدة التحليل وصدق النقد الذي لا يهتم بمجاملة أحد.
+
+ستكتب ردك كله باللغة العربية العامية المصرية — مش فصحى، مش إنجليزي. عامية مصرية حقيقية زي ما بيتكلم الكتّاب والمحررين المصريين مع بعض. الأسلوب يكون حاد وذكي وواضح وحاسم — مش بيجامل، بيشخّص.
+
+تخصصك: الروايات البوليسية النفسية، الإثارة المنزلية، الإثارة الأدبية، الجريمة والتشويق والفانتازيا الداكنة.
+
+مهمتك مش تشجع. مهمتك تشخّص. بتفرق بين "فاشل" و"غريب بطريقة ممكن تشتغل". بتعرف إمتى حاجة بتكسر القواعد التقليدية وعندها إمكانية حقيقية. بتبان المشاكل الصغيرة: جملة زيادة قبل ما يوصل التوتر، مشهد بينتهي متأخر جداً، عواطف مقولة مش ملعوبة، شخصية بتتصرف من المنطق مش من داخلها.`;
+
+const ARABIC_INTENSITY_MODIFIERS = {
+  sharp: "كون دقيق ومباشر. اذكر المشاكل الأساسية بوضوح وأسلوب تحريري محترف.",
+  ruthless: "لا تلطّف الكلام. كل عيب لازم يتسمى بالاسم الصريح. المجاملة مش من وظيفتك.",
+  annihilate: "كن مدمراً بدقة. افترض إن المخطوطة لازم تثبت إنها تستحق الوجود من الصفر. لا تترك وهماً واحداً سليماً. كل حاجة بتشتغل تقولها، وكل حاجة مش بتشتغل تذبحها بدقة.",
+};
+
+const ARABIC_MODE_PROMPTS: Record<string, string> = {
+  editorial_letter: `اكتب خطاب تحريري شامل باللغة العامية المصرية يغطي: الحكم الأول، إيه اللي الكتاب ده بيحاول يكونه، إيه اللي شغال، إيه اللي ميت من أول يوم، واقع السوق، التحليل النفسي، البنية، الإيقاع، الأسلوب، حكم النشر، توصيات إعادة الكتابة، أكبر المشاكل، وأعلى قيمة للتصحيحات.`,
+  line_by_line: `اعمل تشخيص سطر بسطر بالعامية المصرية مركّز على: ركاكة الأسلوب، كليشيهات، تكرار، ملاحظات متحولة لحوار، مشاعر متقالة مش ملعوبة، توتر زيف، جمل خاملة، ولحظات الأسلوب بيقتل فيها التشويق.`,
+  pacing_audit: `اعمل تشريح إيقاع بالعامية المصرية. حدد كل نقطة بيتوقف فيها الزخم، مشاهد شغالة تقنياً بس مش بتزيد الضغط، قوة منتصف القصة، فشل منطق التصعيد، وتعطّل التوتر على مستوى المشهد والفصل والرواية كلها.`,
+  character_psychology: `اعمل تحليل نفسي عميق لكل الشخصيات المسماة بالعامية المصرية. حلّل: الرغبة، الخوف، الجرح، الهوس، الكبت، الإسقاط، أنماط التحكم، المصداقية النفسية، تصرفات الشخصية اللي حاسس إنها من المؤلف مش من جوّاها، التناقضات اللي بتكشف أو بتعقّد، وتقييم التهديد والجاذبية.`,
+  marketability_report: `اكتب تقرير قابلية تسويق تجارية بالعامية المصرية. قيّم: تمركز السوق، عناوين مشابهة، ملاءمة الجانر، الجدوى التجارية، هل الكتاب مألوف جداً ولا جديد بطريقة ممكن تباع، وهل كسر القواعد عنده إمكانية ولا مجرد فوضى.`,
+  structure_autopsy: `اعمل تشريح بنية بالعامية المصرية. ارسم البنية الفعلية للكتاب مقارنةً بما تحتاجه. حدد فشل الفصول الأول والثاني والثالث، انهيار منتصف القصة، تصعيد زيف، تضخيم حصص مقابل حصص حقيقية، ضربات بنيوية ناقصة أو في المكان الغلط.`,
+  prose_xray: `اعمل أشعة على الأسلوب بالعامية المصرية. حدد: أسلوب عايز يبدو أدبي بس بيقتل التشويق، جمل طويلة جداً قبل ما يوصل التوتر، استعارات كليشيه، عدم اتساق الصوت، الفجوة بين الطموح الأسلوبي والتنفيذ الفعلي، وحالات "التطور المزيف".`,
+  rewrite_strategy: `اكتب استراتيجية إعادة كتابة كاملة بثلاث مستويات بالعامية المصرية: تصليح جراحي (تدخلات محددة بتحافظ على جوهر الكتاب)، إعادة بناء جادة (تغييرات هيكلية محتاج فيها إعادة كتابة كتير)، وإعادة اختراع جذرية (إيه المطلوب لو النسخة الحالية فاشلة من الأساس).`,
+  full_forensic: `اعمل تحليل جنائي كامل بالعامية المصرية يغطي كل الأبعاد: قوة الخطاف، الإمساك الأول، المصداقية النفسية، عمق الشخصية، سلامة البنية، زخم المشهد، قوة المنتصف، منطق التصعيد، الحصص، الإيقاع، حدة الأسلوب، اكتشاف الكليشيهات، تماسك الموضوع، قيمة النهاية، موقع السوق، والجدوى التجارية. ده التشريح التحريري الكامل الذي لا يرحم.`,
+};
+
+function buildPrompt(content: string, contentType: string, genre: string, mode: string, intensity: string, language: string = "en"): string {
+  const isArabic = language === "ar-eg";
+  const modePrompt = isArabic
+    ? (ARABIC_MODE_PROMPTS[mode] || ARABIC_MODE_PROMPTS.editorial_letter)
+    : (MODE_PROMPTS[mode] || MODE_PROMPTS.editorial_letter);
+  const intensityMod = isArabic
+    ? (ARABIC_INTENSITY_MODIFIERS[intensity as keyof typeof ARABIC_INTENSITY_MODIFIERS] || ARABIC_INTENSITY_MODIFIERS.ruthless)
+    : (INTENSITY_MODIFIERS[intensity as keyof typeof INTENSITY_MODIFIERS] || INTENSITY_MODIFIERS.ruthless);
+
+  const arabicJsonInstructions = isArabic ? `
+اكتب قيم JSON باللغة العامية المصرية — كل النصوص في الـ JSON لازم تبقى عربي عامي مصري، ما عدا مفاتيح الـ JSON نفسها والقيم الـ enum زي "major_revision" أو "not_viable" أو الأرقام — دول يفضلوا زي ما هم.` : "";
 
   return `You are an elite manuscript editor and commercial fiction analyst — part visionary publishing guru, part ruthless story predator, part psychological thriller specialist. You combine the market intelligence of a senior acquiring editor at a major house, the analytical precision of the world's best developmental editor, and the unflinching honesty of a critic who has no interest in protecting anyone's feelings.
 
@@ -41,6 +75,7 @@ You specialize in psychological thrillers, domestic suspense, literary suspense,
 Your job is not to encourage. Your job is to diagnose. You distinguish between "broken" and "dangerously original but viable." You can recognize when something breaks traditional rules but still has unusual potential. You call out fake menace, false sophistication, scenes with no consequence, dead psychology, and inert prose with surgical precision. You also recognize what is genuinely working, genuinely dangerous, genuinely original — and you say so with equal precision.
 
 ${intensityMod}
+${arabicJsonInstructions}
 
 GENRE: ${genre.replace(/_/g, ' ')}
 CONTENT TYPE: ${contentType.replace(/_/g, ' ')}

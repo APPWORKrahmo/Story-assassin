@@ -306,6 +306,7 @@ export const GetAnalysesResponseItem = zod.object({
     "full_forensic",
   ]),
   intensity: zod.enum(["sharp", "ruthless", "annihilate"]),
+  language: zod.enum(["en", "ar-eg"]).optional(),
   status: zod.enum(["pending", "running", "complete", "failed"]),
   report: zod
     .object({
@@ -373,6 +374,8 @@ export const CreateAnalysisParams = zod.object({
   id: zod.coerce.string(),
 });
 
+export const createAnalysisBodyLanguageDefault = `en`;
+
 export const CreateAnalysisBody = zod.object({
   mode: zod.enum([
     "editorial_letter",
@@ -386,6 +389,9 @@ export const CreateAnalysisBody = zod.object({
     "full_forensic",
   ]),
   intensity: zod.enum(["sharp", "ruthless", "annihilate"]),
+  language: zod
+    .enum(["en", "ar-eg"])
+    .default(createAnalysisBodyLanguageDefault),
 });
 
 /**
@@ -410,6 +416,7 @@ export const GetAnalysisResponse = zod.object({
     "full_forensic",
   ]),
   intensity: zod.enum(["sharp", "ruthless", "annihilate"]),
+  language: zod.enum(["en", "ar-eg"]).optional(),
   status: zod.enum(["pending", "running", "complete", "failed"]),
   report: zod
     .object({
@@ -491,6 +498,7 @@ export const RunAnalysisResponse = zod.object({
     "full_forensic",
   ]),
   intensity: zod.enum(["sharp", "ruthless", "annihilate"]),
+  language: zod.enum(["en", "ar-eg"]).optional(),
   status: zod.enum(["pending", "running", "complete", "failed"]),
   report: zod
     .object({

@@ -31,6 +31,7 @@ export const analysesTable = pgTable("analyses", {
   manuscriptId: varchar("manuscript_id").notNull().references(() => manuscriptsTable.id, { onDelete: "cascade" }),
   mode: varchar("mode", { length: 100 }).notNull().default("editorial_letter"),
   intensity: varchar("intensity", { length: 50 }).notNull().default("ruthless"),
+  language: varchar("language", { length: 20 }).notNull().default("en"),
   status: varchar("status", { length: 50 }).notNull().default("pending"),
   report: text("report"),
   scorecard: text("scorecard"),

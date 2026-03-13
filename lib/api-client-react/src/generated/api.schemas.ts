@@ -170,6 +170,14 @@ export const AnalysisIntensity = {
   annihilate: "annihilate",
 } as const;
 
+export type AnalysisLanguage =
+  (typeof AnalysisLanguage)[keyof typeof AnalysisLanguage];
+
+export const AnalysisLanguage = {
+  en: "en",
+  "ar-eg": "ar-eg",
+} as const;
+
 export type AnalysisStatus =
   (typeof AnalysisStatus)[keyof typeof AnalysisStatus];
 
@@ -248,6 +256,7 @@ export interface Analysis {
   manuscriptId: string;
   mode: AnalysisMode;
   intensity: AnalysisIntensity;
+  language?: AnalysisLanguage;
   status: AnalysisStatus;
   report?: AnalysisReport;
   scorecard?: Scorecard;
@@ -279,9 +288,18 @@ export const CreateAnalysisBodyIntensity = {
   annihilate: "annihilate",
 } as const;
 
+export type CreateAnalysisBodyLanguage =
+  (typeof CreateAnalysisBodyLanguage)[keyof typeof CreateAnalysisBodyLanguage];
+
+export const CreateAnalysisBodyLanguage = {
+  en: "en",
+  "ar-eg": "ar-eg",
+} as const;
+
 export interface CreateAnalysisBody {
   mode: CreateAnalysisBodyMode;
   intensity: CreateAnalysisBodyIntensity;
+  language?: CreateAnalysisBodyLanguage;
 }
 
 export type LoginWithReplitParams = {

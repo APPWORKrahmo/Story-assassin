@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { AnalysisIntensity } from "./analysisIntensity";
+import type { AnalysisLanguage } from "./analysisLanguage";
 import type { AnalysisMode } from "./analysisMode";
 import type { AnalysisReport } from "./analysisReport";
 import type { AnalysisStatus } from "./analysisStatus";
@@ -16,6 +17,7 @@ export interface Analysis {
   manuscriptId: string;
   mode: AnalysisMode;
   intensity: AnalysisIntensity;
+  language?: AnalysisLanguage;
   status: AnalysisStatus;
   report?: AnalysisReport;
   scorecard?: Scorecard;

@@ -6,9 +6,11 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { CreateAnalysisBodyIntensity } from "./createAnalysisBodyIntensity";
+import type { CreateAnalysisBodyLanguage } from "./createAnalysisBodyLanguage";
 import type { CreateAnalysisBodyMode } from "./createAnalysisBodyMode";
 
 export interface CreateAnalysisBody {
   mode: CreateAnalysisBodyMode;
   intensity: CreateAnalysisBodyIntensity;
+  language?: CreateAnalysisBodyLanguage;
 }
