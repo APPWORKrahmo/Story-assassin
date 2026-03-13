@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Ruthless Editor"
+version = "1.0.0"
+id = "artifacts/ruthless-editor"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+localPort = 25757
+name = "web"
+paths = ["/"]
+
+[services.development]
+run = "pnpm --filter @workspace/ruthless-editor run dev"
+
+[services.env]
+PORT = "25757"
+BASE_PATH = "/"
+
+[services.production]
+build = ["pnpm", "--filter", "@workspace/ruthless-editor", "run", "build"]
+publicDir = "artifacts/ruthless-editor/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"

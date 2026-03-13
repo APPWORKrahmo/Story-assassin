@@ -1,0 +1,17 @@
+packages:
+  "framer-motion": "For cinematic page transitions and high-end micro-interactions"
+  "recharts": "For the character psychology radar chart and pacing maps in the analysis report"
+  "clsx": "Utility for constructing className strings conditionally"
+  "tailwind-merge": "Utility to merge tailwind classes safely"
+  "@workspace/api-client-react": "API client"
+  "@workspace/replit-auth-web": "Authentication"
+
+images:
+  - path: "artifacts/ruthless-editor/public/images/hero-bg.png"
+    description: "Dark, cinematic, abstract background. Deep pitch black with subtle swirling clouds of deep crimson or wine-red ink, like blood in dark water. Very luxurious, moody, and intimidating publishing aesthetic."
+    aspect_ratio: "16:9"
+
+notes:
+  - App forces a dark theme by default to match the luxurious/intimidating aesthetic.
+  - Using generated API hooks from @workspace/api-client-react.
+  - Auth is handled via @workspace/replit-auth-web.
