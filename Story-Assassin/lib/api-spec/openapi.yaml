@@ -1,0 +1,687 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 0.1.0
+  description: Ruthless Editor API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: auth
+    description: Authentication operations
+  - name: projects
+    description: Project management
+  - name: manuscripts
+    description: Manuscript management
+  - name: analyses
+    description: Analysis operations
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /auth/user:
+    get:
+      operationId: getCurrentAuthUser
+      tags: [auth]
+      summary: Get current authenticated user
+      responses:
+        "200":
+          description: Current user or unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GetCurrentAuthUserResponse"
+
+  /login:
+    get:
+      operationId: loginWithReplit
+      tags: [auth]
+      summary: Redirect to Replit OIDC login
+      parameters:
+        - name: returnTo
+          in: query
+          schema:
+            type: string
+      responses:
+        "302":
+          description: Redirect to OIDC provider
+
+  /callback:
+    get:
+      operationId: authCallback
+      tags: [auth]
+      summary: OIDC callback
+      responses:
+        "302":
+          description: Redirect after auth
+
+  /logout:
+    get:
+      operationId: logout
+      tags: [auth]
+      summary: Logout
+      responses:
+        "302":
+          description: Redirect after logout
+
+  /mobile-auth/token-exchange:
+    post:
+      operationId: exchangeMobileAuthorizationCode
+      tags: [auth]
+      summary: Exchange mobile auth code for session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExchangeMobileAuthorizationCodeBody"
+      responses:
+        "200":
+          description: Session created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExchangeMobileAuthorizationCodeResponse"
+
+  /mobile-auth/logout:
+    post:
+      operationId: logoutMobileSession
+      tags: [auth]
+      summary: Logout mobile session
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LogoutMobileSessionResponse"
+
+  /projects:
+    get:
+      operationId: getProjects
+      tags: [projects]
+      summary: Get user's projects
+      responses:
+        "200":
+          description: List of projects
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Project"
+        "401":
+          description: Unauthorized
+    post:
+      operationId: createProject
+      tags: [projects]
+      summary: Create a new project
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProjectBody"
+      responses:
+        "201":
+          description: Created project
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+        "401":
+          description: Unauthorized
+
+  /projects/{id}:
+    get:
+      operationId: getProject
+      tags: [projects]
+      summary: Get a project by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Project details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectDetail"
+        "404":
+          description: Not found
+    put:
+      operationId: updateProject
+      tags: [projects]
+      summary: Update a project
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProjectBody"
+      responses:
+        "200":
+          description: Updated project
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+    delete:
+      operationId: deleteProject
+      tags: [projects]
+      summary: Delete a project
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted
+
+  /projects/{id}/manuscripts:
+    get:
+      operationId: getManuscripts
+      tags: [manuscripts]
+      summary: Get manuscripts for a project
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of manuscripts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Manuscript"
+    post:
+      operationId: createManuscript
+      tags: [manuscripts]
+      summary: Upload/create a manuscript
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateManuscriptBody"
+      responses:
+        "201":
+          description: Created manuscript
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Manuscript"
+
+  /manuscripts/{id}:
+    get:
+      operationId: getManuscript
+      tags: [manuscripts]
+      summary: Get a manuscript
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Manuscript details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Manuscript"
+
+  /manuscripts/{id}/analyses:
+    get:
+      operationId: getAnalyses
+      tags: [analyses]
+      summary: Get analyses for a manuscript
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of analyses
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Analysis"
+    post:
+      operationId: createAnalysis
+      tags: [analyses]
+      summary: Start an analysis
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAnalysisBody"
+      responses:
+        "201":
+          description: Analysis started
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Analysis"
+
+  /analyses/{id}:
+    get:
+      operationId: getAnalysis
+      tags: [analyses]
+      summary: Get a specific analysis
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Analysis details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Analysis"
+
+  /analyses/{id}/run:
+    post:
+      operationId: runAnalysis
+      tags: [analyses]
+      summary: Run/execute the AI analysis
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Analysis result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Analysis"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    GetCurrentAuthUserResponse:
+      type: object
+      properties:
+        authenticated:
+          type: boolean
+        user:
+          $ref: "#/components/schemas/AuthUser"
+      required:
+        - authenticated
+
+    ExchangeMobileAuthorizationCodeBody:
+      type: object
+      properties:
+        code:
+          type: string
+        code_verifier:
+          type: string
+        redirect_uri:
+          type: string
+        state:
+          type: string
+        nonce:
+          type: string
+      required:
+        - code
+        - code_verifier
+        - redirect_uri
+        - state
+
+    ExchangeMobileAuthorizationCodeResponse:
+      type: object
+      properties:
+        token:
+          type: string
+        user:
+          $ref: "#/components/schemas/AuthUser"
+      required:
+        - token
+
+    LogoutMobileSessionResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+      required:
+        - success
+
+    AuthUser:
+      type: object
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+        firstName:
+          type: string
+        lastName:
+          type: string
+        profileImageUrl:
+          type: string
+      required:
+        - id
+
+    Project:
+      type: object
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        genre:
+          type: string
+          enum: [psychological_thriller, domestic_suspense, literary_suspense, crime_thriller, speculative_thriller, dark_book_club, custom]
+        status:
+          type: string
+          enum: [draft, in_progress, complete, archived]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+        manuscriptCount:
+          type: integer
+        analysisCount:
+          type: integer
+      required:
+        - id
+        - userId
+        - title
+        - genre
+        - status
+        - createdAt
+        - updatedAt
+
+    ProjectDetail:
+      allOf:
+        - $ref: "#/components/schemas/Project"
+        - type: object
+          properties:
+            manuscripts:
+              type: array
+              items:
+                $ref: "#/components/schemas/Manuscript"
+
+    CreateProjectBody:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        genre:
+          type: string
+          enum: [psychological_thriller, domestic_suspense, literary_suspense, crime_thriller, speculative_thriller, dark_book_club, custom]
+      required:
+        - title
+        - genre
+
+    UpdateProjectBody:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        genre:
+          type: string
+        status:
+          type: string
+
+    Manuscript:
+      type: object
+      properties:
+        id:
+          type: string
+        projectId:
+          type: string
+        title:
+          type: string
+        contentType:
+          type: string
+          enum: [full_manuscript, chapter, opening_pages, synopsis, query_letter, ending_only, scene_excerpt]
+        content:
+          type: string
+        wordCount:
+          type: integer
+        version:
+          type: integer
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - projectId
+        - title
+        - contentType
+        - version
+        - createdAt
+        - updatedAt
+
+    CreateManuscriptBody:
+      type: object
+      properties:
+        title:
+          type: string
+        contentType:
+          type: string
+          enum: [full_manuscript, chapter, opening_pages, synopsis, query_letter, ending_only, scene_excerpt]
+        content:
+          type: string
+      required:
+        - title
+        - contentType
+        - content
+
+    Analysis:
+      type: object
+      properties:
+        id:
+          type: string
+        manuscriptId:
+          type: string
+        mode:
+          type: string
+          enum: [editorial_letter, line_by_line, pacing_audit, character_psychology, marketability_report, structure_autopsy, prose_xray, rewrite_strategy, full_forensic]
+        intensity:
+          type: string
+          enum: [sharp, ruthless, annihilate]
+        language:
+          type: string
+          enum: [en, ar-eg]
+        status:
+          type: string
+          enum: [pending, running, complete, failed]
+        report:
+          $ref: "#/components/schemas/AnalysisReport"
+        scorecard:
+          $ref: "#/components/schemas/Scorecard"
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - manuscriptId
+        - mode
+        - intensity
+        - status
+        - createdAt
+        - updatedAt
+
+    CreateAnalysisBody:
+      type: object
+      properties:
+        mode:
+          type: string
+          enum: [editorial_letter, line_by_line, pacing_audit, character_psychology, marketability_report, structure_autopsy, prose_xray, rewrite_strategy, full_forensic]
+        intensity:
+          type: string
+          enum: [sharp, ruthless, annihilate]
+        language:
+          type: string
+          enum: [en, ar-eg]
+          default: en
+      required:
+        - mode
+        - intensity
+
+    AnalysisReport:
+      type: object
+      properties:
+        verdict:
+          type: string
+        whatThisBookIsTryingToBe:
+          type: string
+        whatsWorking:
+          type: array
+          items:
+            type: string
+        deadOnArrival:
+          type: array
+          items:
+            type: string
+        marketRealityCheck:
+          type: string
+        psychologicalDepthAudit:
+          type: string
+        structuralAutopsy:
+          type: string
+        pacingPathology:
+          type: string
+        proseDiagnosis:
+          type: string
+        isWeirdInAGoodWay:
+          type: string
+        publishabilityVerdict:
+          type: string
+          enum: [not_at_all, major_revision, minor_revision, ready]
+        rewriteOptions:
+          $ref: "#/components/schemas/RewriteOptions"
+        biggestIssues:
+          type: array
+          items:
+            type: string
+        highestValueFixes:
+          type: array
+          items:
+            type: string
+        whatToCut:
+          type: array
+          items:
+            type: string
+        whatToCompress:
+          type: array
+          items:
+            type: string
+        whatToDeepen:
+          type: array
+          items:
+            type: string
+        whatToSharpen:
+          type: array
+          items:
+            type: string
+        whatToStopDoing:
+          type: array
+          items:
+            type: string
+
+    RewriteOptions:
+      type: object
+      properties:
+        surgicalFix:
+          type: string
+        seriousRebuild:
+          type: string
+        radicalReinvention:
+          type: string
+
+    Scorecard:
+      type: object
+      properties:
+        overall:
+          type: number
+        characterPsychology:
+          type: number
+        structure:
+          type: number
+        marketability:
+          type: number
+        proseQuality:
+          type: number
+        tensionAndPacing:
+          type: number
+        originalityWithViability:
+          type: number
+        commercialPotentialTier:
+          type: string
+          enum: [not_viable, niche_but_possible, promising_major_work, strong_concept_weak_execution, high_commercial_potential]
+        confidenceLevel:
+          type: number
+        characterThreatScore:
+          type: number
+        characterMagnetismScore:
+          type: number
